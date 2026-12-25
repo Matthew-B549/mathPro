@@ -2,6 +2,15 @@
 
 An offline-first Android app built with **Kotlin + Jetpack Compose** for elementary school students (Grades K–5) to learn, practice, and master math.
 
+## Download for Android
+
+**[Download mathPro-v1.0.0.apk](https://github.com/Matthew-B549/mathPro/releases/download/v1.0.0/mathPro-v1.0.0.apk)** (or view all [Releases](https://github.com/Matthew-B549/mathPro/releases))
+
+**How to install on your Android phone or tablet:**
+1. Tap **[Download mathPro-v1.0.0.apk](https://github.com/Matthew-B549/mathPro/releases/download/v1.0.0/mathPro-v1.0.0.apk)** above.
+2. Open the downloaded `.apk` file from your notifications or Files app.
+3. Tap **Install** (if prompted, allow *"Install unknown apps"* for your browser or Files app).
+
 ## Features
 - **Grades K–5 Dynamic Scaling:** Switch between Grade K, 1, 2, 3, 4, and 5 at any time to scale number ranges, multi-digit operations, remainders (Grades 4–5), and negative subtraction (Grade 5).
 - **5 Skills:** Addition, Subtraction, Multiplication, Division, and customizable Mixed Practice.
