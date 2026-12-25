@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MathPro" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF5B4CFF</item>
+        <item name="android:navigationBarColor">#FFF8F9FE</item>
+    </style>
+</resources>

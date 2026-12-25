@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bright yellow badge circle -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M54,24a30,30 0 1,0 0,60a30,30 0 1,0 0,-60z" />
+    <!-- Plus symbol -->
+    <path
+        android:fillColor="#5B4CFF"
+        android:pathData="M37,43h12v4h-12z" />
+    <path
+        android:fillColor="#5B4CFF"
+        android:pathData="M41,39h4v12h-4z" />
+    <!-- Multiply symbol -->
+    <path
+        android:fillColor="#FF5A7E"
+        android:pathData="M60,39.5l3,-3l8,8l-3,3z" />
+    <path
+        android:fillColor="#FF5A7E"
+        android:pathData="M68,36.5l3,3l-8,8l-3,-3z" />
+    <!-- Equals bar -->
+    <path
+        android:fillColor="#1EC997"
+        android:pathData="M38,60h32v5h-32z" />
+    <path
+        android:fillColor="#1EC997"
+        android:pathData="M38,68h32v5h-32z" />
+</vector>
