@@ -1,6 +1,7 @@
 package com.mathpro.app.data
 
 import android.content.Context
+import com.mathpro.app.model.AvatarProfile
 import com.mathpro.app.model.GradeLevel
 import com.mathpro.app.model.MathSkill
 
@@ -43,6 +44,24 @@ class MathProPrefs(context: Context) {
             prefs.edit().putStringSet(KEY_MIXED_SKILLS, clean).apply()
         }
 
+    var avatarProfile: AvatarProfile
+        get() = AvatarProfile(
+            name = prefs.getString(KEY_AVATAR_NAME, "Math Racer") ?: "Math Racer",
+            characterId = prefs.getString(KEY_AVATAR_CHAR, "fox") ?: "fox",
+            accessoryId = prefs.getString(KEY_AVATAR_ACC, "none") ?: "none",
+            colorId = prefs.getString(KEY_AVATAR_COLOR, "indigo") ?: "indigo",
+            carId = prefs.getString(KEY_AVATAR_CAR, "f1") ?: "f1"
+        )
+        set(value) {
+            prefs.edit()
+                .putString(KEY_AVATAR_NAME, value.name.ifBlank { "Math Racer" })
+                .putString(KEY_AVATAR_CHAR, value.characterId)
+                .putString(KEY_AVATAR_ACC, value.accessoryId)
+                .putString(KEY_AVATAR_COLOR, value.colorId)
+                .putString(KEY_AVATAR_CAR, value.carId)
+                .apply()
+        }
+
     fun resetStars() {
         prefs.edit().putInt(KEY_STARS, 0).apply()
     }
@@ -55,5 +74,10 @@ class MathProPrefs(context: Context) {
         private const val KEY_QUIZ_LENGTH = "quiz_length"
         private const val KEY_STARS = "total_stars"
         private const val KEY_MIXED_SKILLS = "mixed_skills"
+        private const val KEY_AVATAR_NAME = "avatar_name"
+        private const val KEY_AVATAR_CHAR = "avatar_char"
+        private const val KEY_AVATAR_ACC = "avatar_acc"
+        private const val KEY_AVATAR_COLOR = "avatar_color"
+        private const val KEY_AVATAR_CAR = "avatar_car"
     }
 }

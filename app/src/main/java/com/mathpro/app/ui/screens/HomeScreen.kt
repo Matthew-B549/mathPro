@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +31,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mathpro.app.model.AvatarCatalog
 import com.mathpro.app.model.GradeLevel
 import com.mathpro.app.model.MathSkill
 import com.mathpro.app.ui.AppTab
 import com.mathpro.app.ui.MathProUiState
+import com.mathpro.app.ui.components.AvatarBadge
 import com.mathpro.app.ui.components.GradeSelectorRow
 import com.mathpro.app.ui.theme.MathProColors
 
@@ -45,8 +48,12 @@ fun HomeScreen(
     onSelectSkill: (MathSkill) -> Unit,
     onToggleMixedSkill: (MathSkill) -> Unit,
     onLaunchMode: (AppTab) -> Unit,
+    onLaunchQuickGame: (PlayMode) -> Unit,
+    onOpenAvatarEditor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val teamColor = Color(AvatarCatalog.colorLongFor(state.avatar.colorId))
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -54,60 +61,138 @@ fun HomeScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Cheerful Hero Banner
+        // Arcade Player Profile & Level Hero Card
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(26.dp))
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(MathProColors.Primary, Color(0xFF7C6EFF))
+                        colors = listOf(teamColor, MathProColors.Primary, Color(0xFF8B5CF6))
                     )
                 )
-                .padding(20.dp)
+                .padding(18.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column {
+                    AvatarBadge(
+                        avatar = state.avatar,
+                        size = 62.dp,
+                        showCarPill = true,
+                        onClick = onOpenAvatarEditor
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Ready to shine? ✨",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White.copy(alpha = 0.88f)
+                            text = "LEVEL ${state.playerLevel} RACER",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MathProColors.Secondary
                         )
                         Text(
-                            text = "Let's do Math!",
-                            fontSize = 26.sp,
+                            text = state.avatar.name,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White
+                            color = Color.White,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = "${state.avatar.carEmoji} ${state.avatar.carName}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.9f)
                         )
                     }
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color.White.copy(alpha = 0.2f)
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onOpenAvatarEditor() },
+                        shape = RoundedCornerShape(14.dp),
+                        color = Color.White.copy(alpha = 0.22f)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text("⭐ ${state.totalStars}", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                            Text("Stars", fontSize = 11.sp, color = Color.White.copy(alpha = 0.9f))
-                        }
+                        Text(
+                            text = "🎨 Edit",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        )
                     }
+                }
+
+                // Level XP Bar
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "⭐ ${state.totalStars} Stars",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Next Level: ${15 - (state.totalStars % 15)} ⭐",
+                            fontSize = 11.sp,
+                            color = Color.White.copy(alpha = 0.85f)
+                        )
+                    }
+                    LinearProgressIndicator(
+                        progress = { state.levelProgress },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(8.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        color = MathProColors.Secondary,
+                        trackColor = Color.White.copy(alpha = 0.25f)
+                    )
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     HeroPill("🔥 ${state.streakDays}-day streak", Modifier.weight(1f))
                     HeroPill("⏱️ ${state.todayMinutes} min today", Modifier.weight(1f))
                     HeroPill("🎯 ${state.selectedGrade.displayName}", Modifier.weight(1f))
                 }
+            }
+        }
+
+        // Quick-Launch Arcade Games Row
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "🎮 Quick Arcade Games",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = MathProColors.TextPrimary
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                QuickArcadeTile(
+                    emoji = state.avatar.carEmoji,
+                    title = "Turbo Race",
+                    subtitle = "3-lane sideways race!",
+                    accent = MathProColors.Coral,
+                    bg = MathProColors.CoralLight,
+                    onClick = { onLaunchQuickGame(PlayMode.TURBO_RACE) },
+                    modifier = Modifier.weight(1f)
+                )
+                QuickArcadeTile(
+                    emoji = "⭕",
+                    title = "Tic-Tac-Toe",
+                    subtitle = "Solve to claim!",
+                    accent = MathProColors.Sky,
+                    bg = MathProColors.SkyLight,
+                    onClick = { onLaunchQuickGame(PlayMode.TIC_TAC_TOE) },
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
@@ -119,7 +204,7 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "1. Pick Your Grade",
+                    text = "Pick Your Grade",
                     fontSize = 17.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MathProColors.TextPrimary
@@ -140,7 +225,7 @@ fun HomeScreen(
         // Skill Selector Grid
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "2. Choose a Math Skill",
+                text = "Choose a Math Skill",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MathProColors.TextPrimary
@@ -165,7 +250,6 @@ fun HomeScreen(
                 SkillCard(skills[4], state.selectedSkill == skills[4], { onSelectSkill(skills[4]) }, Modifier.fillMaxWidth())
             }
 
-            // Mixed Practice customizer when Mixed is selected
             if (state.selectedSkill == MathSkill.MIXED) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -213,10 +297,10 @@ fun HomeScreen(
             }
         }
 
-        // Three Core Modes
+        // Learn & Quiz Modes
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "3. Jump Into a Mode",
+                text = "Learn & Practice",
                 fontSize = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MathProColors.TextPrimary
@@ -231,14 +315,6 @@ fun HomeScreen(
                 onClick = { onLaunchMode(AppTab.LEARN) }
             )
             ModeActionCard(
-                emoji = "🚀",
-                title = "Play",
-                subtitle = "Math Rocket & Number Builder games — earn stars & stickers!",
-                accent = MathProColors.Purple,
-                bg = MathProColors.PurpleLight,
-                onClick = { onLaunchMode(AppTab.PLAY) }
-            )
-            ModeActionCard(
                 emoji = "📝",
                 title = "Quiz",
                 subtitle = "${state.quizLength} free-response questions with step-by-step help",
@@ -249,6 +325,55 @@ fun HomeScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+    }
+}
+
+@Composable
+private fun QuickArcadeTile(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    accent: Color,
+    bg: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(22.dp))
+            .clickable { onClick() },
+        shape = RoundedCornerShape(22.dp),
+        color = Color.White,
+        border = BorderStroke(2.5.dp, accent),
+        shadowElevation = 4.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(bg),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = emoji, fontSize = 28.sp)
+            }
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = MathProColors.TextPrimary
+            )
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = accent
+            )
+        }
     }
 }
 
@@ -355,17 +480,17 @@ private fun ModeActionCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(54.dp)
+                    .size(50.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(bg),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = emoji, fontSize = 28.sp)
+                Text(text = emoji, fontSize = 26.sp)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 19.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = accent
                 )

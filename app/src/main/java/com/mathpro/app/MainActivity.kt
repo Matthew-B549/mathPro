@@ -54,10 +54,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mathpro.app.ui.AppTab
 import com.mathpro.app.ui.MathProViewModel
+import com.mathpro.app.ui.components.AvatarBadge
+import com.mathpro.app.ui.components.AvatarEditorDialog
 import com.mathpro.app.ui.components.SettingsDialog
 import com.mathpro.app.ui.screens.DashboardScreen
 import com.mathpro.app.ui.screens.HomeScreen
 import com.mathpro.app.ui.screens.LearnScreen
+import com.mathpro.app.ui.screens.PlayMode
 import com.mathpro.app.ui.screens.PlayScreen
 import com.mathpro.app.ui.screens.QuizScreen
 import com.mathpro.app.ui.theme.MathProColors
@@ -88,6 +91,8 @@ private fun iconForTab(tab: AppTab): ImageVector = when (tab) {
 fun MathProApp(vm: MathProViewModel = viewModel()) {
     val state by vm.uiState.collectAsState()
     var showSettings by remember { mutableStateOf(false) }
+    var showAvatarEditor by remember { mutableStateOf(false) }
+    var pendingPlayMode by remember { mutableStateOf(PlayMode.HUB) }
     val isTablet = LocalConfiguration.current.screenWidthDp >= 600
 
     Scaffold(
@@ -103,9 +108,14 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        AvatarBadge(
+                            avatar = state.avatar,
+                            size = 34.dp,
+                            onClick = { showAvatarEditor = true }
+                        )
                         Text(
                             text = "mathPro",
-                            fontSize = 22.sp,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MathProColors.Primary
                         )
@@ -121,7 +131,7 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = MathProColors.Primary,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                             )
                         }
                     }
@@ -151,7 +161,10 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                         val selected = state.currentTab == tab
                         NavigationBarItem(
                             selected = selected,
-                            onClick = { vm.selectTab(tab) },
+                            onClick = {
+                                if (tab == AppTab.PLAY) pendingPlayMode = PlayMode.HUB
+                                vm.selectTab(tab)
+                            },
                             icon = { Icon(iconForTab(tab), contentDescription = tab.label) },
                             label = {
                                 Text(
@@ -185,7 +198,10 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                         val selected = state.currentTab == tab
                         NavigationRailItem(
                             selected = selected,
-                            onClick = { vm.selectTab(tab) },
+                            onClick = {
+                                if (tab == AppTab.PLAY) pendingPlayMode = PlayMode.HUB
+                                vm.selectTab(tab)
+                            },
                             icon = { Icon(iconForTab(tab), contentDescription = tab.label) },
                             label = {
                                 Text(
@@ -219,7 +235,15 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                             onSelectGrade = vm::selectGrade,
                             onSelectSkill = vm::selectSkill,
                             onToggleMixedSkill = vm::toggleMixedSkill,
-                            onLaunchMode = { tab -> vm.jumpToMode(tab) }
+                            onLaunchMode = { tab ->
+                                pendingPlayMode = PlayMode.HUB
+                                vm.jumpToMode(tab)
+                            },
+                            onLaunchQuickGame = { game ->
+                                pendingPlayMode = game
+                                vm.jumpToMode(AppTab.PLAY)
+                            },
+                            onOpenAvatarEditor = { showAvatarEditor = true }
                         )
 
                         AppTab.LEARN -> LearnScreen(
@@ -230,7 +254,10 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                             onSelectSkill = vm::selectSkill,
                             onRecordPracticeAttempt = vm::recordAttempt,
                             onRecordStudyTime = vm::recordStudyTime,
-                            onJumpToMode = { tab -> vm.jumpToMode(tab) }
+                            onJumpToMode = { tab ->
+                                pendingPlayMode = PlayMode.HUB
+                                vm.jumpToMode(tab)
+                            }
                         )
 
                         AppTab.PLAY -> PlayScreen(
@@ -239,10 +266,13 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                             mixedSkills = state.mixedSkills,
                             isRelaxedMode = state.isRelaxedMode,
                             totalStars = state.totalStars,
+                            avatar = state.avatar,
                             sessionTriggerId = state.sessionTriggerId,
+                            initialGame = pendingPlayMode,
                             sound = vm.sound,
                             onSelectSkill = vm::selectSkill,
                             onSetRelaxedMode = vm::setRelaxedMode,
+                            onOpenAvatarEditor = { showAvatarEditor = true },
                             onRecordAttempt = vm::recordAttempt
                         )
 
@@ -268,6 +298,14 @@ fun MathProApp(vm: MathProViewModel = viewModel()) {
                 }
             }
         }
+    }
+
+    if (showAvatarEditor) {
+        AvatarEditorDialog(
+            current = state.avatar,
+            onSave = vm::updateAvatar,
+            onDismiss = { showAvatarEditor = false }
+        )
     }
 
     if (showSettings) {

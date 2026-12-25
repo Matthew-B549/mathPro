@@ -6,6 +6,7 @@ import com.mathpro.app.data.MathProDatabase
 import com.mathpro.app.data.MathProPrefs
 import com.mathpro.app.data.SoundManager
 import com.mathpro.app.engine.MasteryCalculator
+import com.mathpro.app.model.AvatarProfile
 import com.mathpro.app.model.DailyPracticeStat
 import com.mathpro.app.model.GradeLevel
 import com.mathpro.app.model.MathSkill
@@ -42,10 +43,17 @@ data class MathProUiState(
     val dashboardGrade: GradeLevel = GradeLevel.GRADE_1,
     val skillMasteries: List<SkillMastery> = emptyList(),
     val weakSpots: List<WeakSpotRecommendation> = emptyList(),
+    val avatar: AvatarProfile = AvatarProfile(),
     val sessionTriggerId: Int = 0 // increments to reset/start a mode when jumped from Home/Dashboard
 ) {
     val unlockedStickers: List<StickerReward>
         get() = StickerCatalog.all.filter { totalStars >= it.starsRequired }
+
+    val playerLevel: Int
+        get() = (totalStars / 15) + 1
+
+    val levelProgress: Float
+        get() = (totalStars % 15) / 15f
 }
 
 class MathProViewModel(application: Application) : AndroidViewModel(application) {
@@ -62,7 +70,8 @@ class MathProViewModel(application: Application) : AndroidViewModel(application)
             isRelaxedMode = prefs.isRelaxedMode,
             quizLength = prefs.quizLength,
             totalStars = prefs.totalStars,
-            dashboardGrade = prefs.selectedGrade
+            dashboardGrade = prefs.selectedGrade,
+            avatar = prefs.avatarProfile
         )
     )
     val uiState: StateFlow<MathProUiState> = _uiState.asStateFlow()
@@ -130,6 +139,12 @@ class MathProViewModel(application: Application) : AndroidViewModel(application)
         sound.playTap()
         prefs.quizLength = length
         _uiState.update { it.copy(quizLength = length) }
+    }
+
+    fun updateAvatar(profile: AvatarProfile) {
+        sound.playCelebration()
+        prefs.avatarProfile = profile
+        _uiState.update { it.copy(avatar = profile) }
     }
 
     fun jumpToMode(tab: AppTab, skill: MathSkill? = null, grade: GradeLevel? = null) {

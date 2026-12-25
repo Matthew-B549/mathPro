@@ -180,3 +180,68 @@ object StickerCatalog {
         StickerReward("crown_master", "👑", "mathPro King", 200)
     )
 }
+
+data class AvatarOption(val id: String, val emoji: String, val label: String)
+
+data class AvatarProfile(
+    val name: String = "Math Racer",
+    val characterId: String = "fox",
+    val accessoryId: String = "none",
+    val colorId: String = "indigo",
+    val carId: String = "f1"
+) {
+    val characterEmoji: String
+        get() = AvatarCatalog.characters.firstOrNull { it.id == characterId }?.emoji ?: "🦊"
+
+    val accessoryEmoji: String
+        get() = AvatarCatalog.accessories.firstOrNull { it.id == accessoryId }?.emoji ?: ""
+
+    val carEmoji: String
+        get() = AvatarCatalog.cars.firstOrNull { it.id == carId }?.emoji ?: "🏎️"
+
+    val carName: String
+        get() = AvatarCatalog.cars.firstOrNull { it.id == carId }?.label ?: "F1 Racer"
+}
+
+object AvatarCatalog {
+    val characters: List<AvatarOption> = listOf(
+        AvatarOption("fox", "🦊", "Fox"),
+        AvatarOption("dino", "🦖", "Dino"),
+        AvatarOption("cat", "🐱", "Cat"),
+        AvatarOption("bot", "🤖", "Bot"),
+        AvatarOption("uni", "🦄", "Unicorn"),
+        AvatarOption("panda", "🐼", "Panda"),
+        AvatarOption("lion", "🦁", "Lion"),
+        AvatarOption("frog", "🐸", "Frog")
+    )
+
+    val accessories: List<AvatarOption> = listOf(
+        AvatarOption("none", "✨", "None"),
+        AvatarOption("crown", "👑", "Crown"),
+        AvatarOption("cap", "🧢", "Cap"),
+        AvatarOption("hat", "🎩", "Top Hat"),
+        AvatarOption("shades", "🕶️", "Shades"),
+        AvatarOption("star", "⭐", "Star")
+    )
+
+    val cars: List<AvatarOption> = listOf(
+        AvatarOption("f1", "🏎️", "F1 Racer"),
+        AvatarOption("coupe", "🚗", "Turbo Car"),
+        AvatarOption("jeep", "🚙", "Off-Roader"),
+        AvatarOption("rocket", "🚀", "Rocket"),
+        AvatarOption("ufo", "🛸", "Hover Pod"),
+        AvatarOption("fire", "🚒", "Fire Rig")
+    )
+
+    val colorIds: List<Pair<String, Long>> = listOf(
+        "indigo" to 0xFF5B4CFF,
+        "coral" to 0xFFFF5A7E,
+        "emerald" to 0xFF14B881,
+        "sky" to 0xFF1E96FF,
+        "orange" to 0xFFFF7A2F,
+        "purple" to 0xFF8B5CF6
+    )
+
+    fun colorLongFor(id: String): Long =
+        colorIds.firstOrNull { it.first == id }?.second ?: 0xFF5B4CFF
+}
